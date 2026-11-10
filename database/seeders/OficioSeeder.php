@@ -20,19 +20,19 @@ class OficioSeeder extends Seeder
             ],
             [
                 'ofic_descripcion' => 'Notificación oficial para aportación de pruebas y alegatos en procedimiento administrativo.',
-                'tipo_revision_id' => 1,
+                'tipo_revision_id' => 2,
             ],
             [
                 'ofic_descripcion' => 'Cédula de conclusión de auditoría preventiva y revisión de cumplimiento normativo.',
-                'tipo_revision_id' => 1,
+                'tipo_revision_id' => 3,
             ],
             [
                 'ofic_descripcion' => 'Requerimiento extraordinario de documentación contable y comprobantes fiscales.',
-                'tipo_revision_id' => 1,
+                'tipo_revision_id' => 4,
             ],
             [
                 'ofic_descripcion' => 'Oficio informativo sobre actualización de lineamientos y normatividad interna.',
-                'tipo_revision_id' => 1,
+                'tipo_revision_id' => 5,
             ],
         ];
 
