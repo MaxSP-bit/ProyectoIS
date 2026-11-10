@@ -34,9 +34,13 @@ class DocumentosPorTipo extends ChartWidget
             'datasets' => [
                 [
                     'label' => 'Cantidad de documentos',
-                    'data' => $documentos->pluck('total')
-                        ->map(fn ($total) => (int) $total)
-                        ->toArray(),
+                    'data' => $documentos->pluck('total')->toArray(),
+                    'backgroundColor'=>[
+                        '#60A5FA',
+                        '#F87171',
+                        '#FBBF24',
+                    ],
+                    'borderWidth' => 2,
                 ],
             ],
             'labels' => $documentos->pluck('tipo')->toArray(),
