@@ -9,6 +9,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
 
 class DocumentoForm
 {
@@ -39,8 +40,11 @@ class DocumentoForm
                 Select::make('cont_id_contribuyente')
                     ->label('Contribuyente')
                     ->relationship('contribuyente', 'cont_rfc')
+                    ->helperText(fn (string $operation) => $operation === 'edit' 
+                        ? new HtmlString('<span style="color: #dc2626; font-size: 0.75rem;">El RFC no se puede modificar una vez creado el registro.</span>') : null)
                     ->searchable()
                     ->preload()
+                    ->disabled(fn (string $operation): bool => $operation === 'edit')
                     ->required(),
 
                 Select::make('tido_id_tipo_documento')
