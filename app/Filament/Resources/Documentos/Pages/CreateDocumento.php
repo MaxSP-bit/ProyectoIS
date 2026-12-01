@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Documentos\Pages;
 use App\Filament\Resources\Documentos\DocumentoResource;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Notifications\Notification;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\Action;
 
 class CreateDocumento extends CreateRecord

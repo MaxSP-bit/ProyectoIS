@@ -23,6 +23,11 @@ class EditDocumento extends EditRecord
         return 'Documento actualizado';
     }
 
+    protected function getDeletedNotificationTitle(): ?string
+    {
+        return 'Documento eliminado';
+    }
+
     protected function getCancelFormAction(): Action
     {
         return Action::make('cancel')
@@ -40,7 +45,8 @@ class EditDocumento extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            ViewAction::make(),
+            DeleteAction::make()
         ];
     }
 }
