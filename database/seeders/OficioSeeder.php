@@ -28,11 +28,11 @@ class OficioSeeder extends Seeder
             ],
             [
                 'ofic_descripcion' => 'Requerimiento extraordinario de documentación contable y comprobantes fiscales.',
-                'tipo_revision_id' => 4,
+                'tipo_revision_id' => 2,
             ],
             [
                 'ofic_descripcion' => 'Oficio informativo sobre actualización de lineamientos y normatividad interna.',
-                'tipo_revision_id' => 5,
+                'tipo_revision_id' => 3,
             ],
         ];
 

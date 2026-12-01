@@ -36,9 +36,9 @@ class User extends Authenticatable
     }
 
     public function esPuesto(string ...$puestos): bool
-{
-    $nombrePuesto = $this->puesto?->pues_nombre ?? $this->empleado?->puesto?->pues_nombre; 
+    {
+        $nombrePuesto = $this->puesto?->pues_nombre ?? $this->empleado?->puesto?->pues_nombre;
 
-    return in_array($this->puesto?->pues_nombre, $puestos, true);
-}
+        return in_array($nombrePuesto, $puestos, true);
+    }
 }

@@ -13,8 +13,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             PuestoSeeder::class,
-            UserSeeder::class,
             EmpleadoSeeder::class,
+            UserSeeder::class,
             TipoDocumentoSeeder::class,
             TipoRevisionSeeder::class,
             EstadoDocumentoSeeder::class,

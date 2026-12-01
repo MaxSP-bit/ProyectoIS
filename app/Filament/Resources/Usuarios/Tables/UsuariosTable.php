@@ -6,8 +6,9 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class UsuariosTable
 {
@@ -15,7 +16,7 @@ class UsuariosTable
     {
         return $table
             ->columns([
-                 TextColumn::make('id')
+                TextColumn::make('id')
                     ->label('ID')
                     ->searchable(),
 
@@ -31,18 +32,27 @@ class UsuariosTable
                     ->label('Puesto')
                     ->sortable()
                     ->searchable(),
-                    
-                TextColumn::make('empleado.empl_nombre_pila')
+
+                TextColumn::make('empleado_vinculado')
                     ->label('Empleado Vinculado')
-                    ->formatStateUsing(function ($record) {
-                        if ($record->empleado) {
-                            return $record->empleado->empl_nombre_pila . ' ' . 
-                                   $record->empleado->empl_apaterno . ' ' . 
-                                   $record->empleado->empl_amaterno;
+                    ->getStateUsing(function ($record): string {
+                        if (! $record->empleado) {
+                            return 'Sin asignar';
                         }
-                        return 'Sin asignar';
+
+                        return collect([
+                            $record->empleado->empl_nombre_pila,
+                            $record->empleado->empl_apaterno,
+                            $record->empleado->empl_amaterno,
+                        ])->filter()->implode(' ');
                     })
-                    ->searchable(),
+                    ->searchable(query: function (Builder $query, string $search): Builder {
+                        return $query->whereHas('empleado', function (Builder $empleadoQuery) use ($search): void {
+                            $empleadoQuery->where('empl_nombre_pila', 'like', "%{$search}%")
+                                ->orWhere('empl_apaterno', 'like', "%{$search}%")
+                                ->orWhere('empl_amaterno', 'like', "%{$search}%");
+                        });
+                    }),
             ])
             ->filters([
                 //
