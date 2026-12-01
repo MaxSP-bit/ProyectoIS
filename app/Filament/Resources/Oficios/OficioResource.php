@@ -35,6 +35,7 @@ class OficioResource extends Resource
     public static function table(Table $table): Table
     {
         return OficiosTable::configure($table);
+        
     }
 
     public static function getRelations(): array

@@ -41,7 +41,8 @@ class EditUsuario extends EditRecord
     {
         return [
             ViewAction::make(),
-            DeleteAction::make(),
+            DeleteAction::make()
+                ->successNotificationTitle('Usuario eliminado'),
         ];
     }
 }

@@ -59,7 +59,8 @@ class OficiosTable
             ->recordActions([
                 ViewAction::make()->label('Ver'),
                 EditAction::make()->label('Editar'),
-                DeleteAction::make()->label('Eliminar'),
+                DeleteAction::make()->label('Eliminar')
+                ->successNotificationTitle('Oficio eliminado'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

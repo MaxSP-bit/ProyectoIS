@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Contribuyentes\Tables;
 
 use App\Models\Contribuyente;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -48,6 +49,8 @@ class ContribuyentesTable
             ->recordActions([
                 ViewAction::make()->iconButton(),
                 EditAction::make()->iconButton(),
+                DeleteAction::make()    
+                    ->successNotificationTitle('Contribuyente eliminado'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

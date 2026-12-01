@@ -32,16 +32,12 @@ class EditContribuyente extends EditRecord
         return 'Contribuyente actualizado';
     }
 
-    protected function getDeletedNotificationTitle(): ?string
-    {
-        return 'Contribuyente eliminado';
-    }
-
     protected function getHeaderActions(): array
     {
         return [
             ViewAction::make(),
-            DeleteAction::make(),
+            DeleteAction::make()
+                ->successNotificationTitle('Contribuyente eliminado'),
         ];
     }
 }

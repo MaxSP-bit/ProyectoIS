@@ -26,11 +26,6 @@ class EditDocumento extends EditRecord
         return 'Documento actualizado';
     }
 
-    protected function getDeletedNotificationTitle(): ?string
-    {
-        return 'Documento eliminado';
-    }
-
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         return DB::transaction(function () use ($record, $data): Model {
@@ -73,6 +68,7 @@ class EditDocumento extends EditRecord
         return [
             ViewAction::make(),
             DeleteAction::make()
+                    ->successNotificationTitle('Documento eliminado')   
         ];
     }
 }

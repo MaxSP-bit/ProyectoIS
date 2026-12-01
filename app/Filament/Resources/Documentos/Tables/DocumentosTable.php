@@ -20,6 +20,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
+
 class DocumentosTable
 {
     public static function configure(Table $table): Table
@@ -88,7 +89,8 @@ class DocumentosTable
             ->recordActions([
                 EditAction::make(),
                 ViewAction::make(),
-                DeleteAction::make(),
+                DeleteAction::make()    
+                 ->successNotificationTitle('Documento eliminado'),
                 Action::make('solicitarCambioEstado')
                     ->label('Solicitar cambio de estado')
                     ->schema([

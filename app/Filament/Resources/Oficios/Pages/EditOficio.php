@@ -23,11 +23,6 @@ class EditOficio extends EditRecord
         return 'Oficio actualizado';
     }
 
-    protected function getDeletedNotificationTitle(): ?string
-    {
-        return 'Oficio eliminado';
-    }
-
     protected function getCancelFormAction(): Action
     {
         return Action::make('cancel')
@@ -46,7 +41,8 @@ class EditOficio extends EditRecord
     {
         return [
             ViewAction::make(),
-            DeleteAction::make() 
+            DeleteAction::make()
+                ->successNotificationTitle('Oficio eliminado')
         ];
     }
 }

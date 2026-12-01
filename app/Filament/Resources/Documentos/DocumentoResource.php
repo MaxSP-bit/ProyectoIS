@@ -14,6 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use App\Filament\Resources\Documentos\RelationManagers\HistorialRelationManager;
+use Filament\Actions\DeleteAction;
 
 
 class DocumentoResource extends Resource
@@ -31,7 +32,9 @@ class DocumentoResource extends Resource
 
     public static function table(Table $table): Table
     {
+        
         return DocumentosTable::configure($table);
+
     }
 
     public static function getRelations(): array
