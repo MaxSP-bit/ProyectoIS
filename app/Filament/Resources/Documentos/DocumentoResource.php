@@ -13,6 +13,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use App\Filament\Resources\Documentos\RelationManagers\HistorialRelationManager;
+
 
 class DocumentoResource extends Resource
 {
@@ -35,7 +37,7 @@ class DocumentoResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            HistorialRelationManager::class,
         ];
     }
 

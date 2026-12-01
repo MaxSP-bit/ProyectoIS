@@ -44,4 +44,34 @@ class Documento extends Model
         return $this->belongsTo(Oficio::class, 'ofic_id_oficio', 'ofic_id_oficio');
     }
 
+    public function historial()
+    {
+        return $this->hasMany(HistorialEstado::class, 'docu_id_documento', 'docu_id_documento');
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Documento $documento) {
+            $documento->esdo_id_estado_documento ??= EstadoDocumento::where('esdo_estado_documento', 'En revisión')
+                ->value('esdo_id_estado_documento');
+        });
+
+        static::created(function (Documento $documento) {
+            $documento->historial()->create([
+                'esdo_id_estado_anterior' => null,
+                'esdo_id_estado_nuevo' => $documento->esdo_id_estado_documento,
+                'empleado_id' => auth()->user()?->empleado_id,
+            ]);
+        });
+
+        static::updated(function (Documento $documento) {
+            if ($documento->wasChanged('esdo_id_estado_documento')) {
+                $documento->historial()->create([
+                    'esdo_id_estado_anterior' => $documento->getOriginal('esdo_id_estado_documento'),
+                    'esdo_id_estado_nuevo' => $documento->esdo_id_estado_documento,
+                    'empleado_id' => auth()->user()?->empleado_id,
+                ]);
+            }
+        });
+    }
 }
