@@ -10,6 +10,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 class DocumentoForm
 {
@@ -31,8 +32,8 @@ class DocumentoForm
                 DatePicker::make('docu_fecha_creacion')
                     ->label('Fecha de creación')
                     ->required()
-                    ->maxDate(now()->subDay())
-                    ->helperText('La fecha no puede ser posterior al día de hoy')
+                    ->maxDate(now()->subDay()->endOfDay())
+                    ->helperText('La fecha debe ser anterior al día de hoy')
                     ->validationMessages([
                         'before_or_equal' => 'La fecha debe ser anterior al día de hoy'
                     ]),
@@ -45,9 +46,10 @@ class DocumentoForm
                 Select::make('cont_id_contribuyente')
                     ->label('Contribuyente')
                     ->relationship('contribuyente', 'cont_rfc')
+                    ->getOptionLabelFromRecordUsing(fn ($record) => $record->cont_rfc . ' - ' . ($record->cont_razon_social ?: $record->nombre))
                     ->helperText(fn (string $operation) => $operation === 'edit' 
                         ? new HtmlString('<span style="color: #dc2626; font-size: 0.75rem;">*El RFC no se puede modificar una vez creado el registro.</span>') : null)
-                    ->searchable()
+                    ->searchable(['cont_rfc', 'cont_razon_social'])
                     ->preload()
                     ->disabled(fn (string $operation): bool => $operation === 'edit')
                     ->required(),
@@ -69,10 +71,10 @@ class DocumentoForm
                     ->label('Estado de seguimiento')
                     ->relationship('estado', 'esdo_estado_documento')
                     ->hiddenOn('create')
-                    ->helperText(fn (string $operation) => $operation === 'edit' 
-                        ? new HtmlString('<span style="color: #dc2626; font-size: 0.75rem;">*Para modificar el estado se necesita una solicitud de cambio.</span>') : null)
-                    
-                    ->disabled(fn () => ! in_array(auth()->user()->rol, ['Jefe de área', 'Coordinador']))
+                    ->helperText(fn (string $operation) => $operation === 'edit' && ! in_array(auth()->user()?->puesto?->pues_nombre, ['Jefe de Área', 'Coordinador'])
+                        ? new HtmlString('<span style="color: #dc2626; font-size: 0.75rem;">*Para modificar el estado se necesita una solicitud de cambio.</span>')
+                        : null)
+                    ->disabled(fn () => ! in_array(Str::of(auth()->user()?->puesto?->pues_nombre ?? '')->ascii()->lower()->toString(),['jefe de area', 'coordinador']))
                     ->live(),
 
                 FileUpload::make('docu_archivo')
