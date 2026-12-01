@@ -9,7 +9,7 @@ class ContribuyenteForm
 {
     public static function configure(Schema $schema): Schema
     {
-return $schema
+        return $schema
             ->components([
                 TextInput::make('nombre')
                     ->required()
@@ -32,9 +32,18 @@ return $schema
 
                 TextInput::make('cont_rfc')
                     ->required()
+                    ->minLength(12)
                     ->maxLength(13)
                     ->label('RFC')
-                    ->unique(ignoreRecord: true),
+                    ->unique(ignoreRecord: true)
+                    ->regex('/^([A-ZÑ&]{3,4})(\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))([A-Z\d]{2})([A\d])$/')
+                    ->disabled(fn (string $operation): bool => $operation === 'edit')
+                    ->dehydrated(fn (string $operation): bool => $operation === 'create')
+                    ->hint(fn (string $operation): ?string => $operation === 'edit' ? 'No modificable' : null)
+                    ->hintIcon(fn (string $operation): ?string => $operation === 'edit' ? 'heroicon-m-lock-closed' : null)
+                    ->validationMessages([
+                        'regex' => 'El formato del RFC no es válido.',
+                    ]),
             ]);
     }
 }
