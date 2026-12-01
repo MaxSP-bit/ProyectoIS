@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\Contribuyentes\Schemas;
 
+use Closure;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Utilities\Get;
 
 class ContribuyenteForm
 {
@@ -12,23 +14,50 @@ class ContribuyenteForm
         return $schema
             ->components([
                 TextInput::make('nombre')
-                    ->required()
                     ->maxLength(255)
-                    ->label('Nombre'),
+                    ->label('Nombre')
+                    ->requiredWithout('cont_razon_social')
+                    ->validationMessages(['required_without' => 'El campo Nombre es obligatorio cuando no se ingresa la Razón Social.',])
+                    ->live(onBlur: true)
+                    ->rule(function (Get $get) {
+                        return function (string $attribute, mixed $value, Closure $fail) use ($get) {
+                            $tienePersona = filled($value) || filled($get('apellidoPaterno')) || filled($get('apellidoMaterno'));
+                            $tieneRazonSocial = filled($get('cont_razon_social'));
+
+                            if (! $tienePersona && ! $tieneRazonSocial) {
+                                $fail('Debes capturar los datos de persona física o la razón social.');
+                            }
+                        };
+                    }),
 
                 TextInput::make('apellidoPaterno')
-                    ->required()
                     ->maxLength(255)
-                    ->label('Apellido Paterno'),
+                    ->label('Apellido Paterno')
+                    ->requiredWith('nombre')
+                    ->validationMessages(['required_with' => 'El campo Apellido Paterno es obligatorio cuando se ingresa el Nombre.',]) 
+                    ->live(onBlur: true),
 
                 TextInput::make('apellidoMaterno')
                     ->maxLength(255)
-                    ->label('Apellido Materno'),
+                    ->label('Apellido Materno')
+                    ->live(onBlur: true),
 
                 TextInput::make('cont_razon_social')
-                    ->required()
                     ->maxLength(255)
-                    ->label('Razón Social'),
+                    ->label('Razón Social')
+                    ->requiredWithout('nombre')
+                    ->validationMessages(['required_without' => 'El campo Razón Social es obligatorio cuando no se ingresa el Nombre.',])
+                    ->live(onBlur: true)
+                    ->rule(function (Get $get) {
+                        return function (string $attribute, mixed $value, Closure $fail) use ($get) {
+                            $tienePersona = filled($get('nombre')) || filled($get('apellidoPaterno')) || filled($get('apellidoMaterno'));
+                            $tieneRazonSocial = filled($value);
+
+                            if (! $tienePersona && ! $tieneRazonSocial) {
+                                $fail('Debes capturar la razón social o los datos de persona física.');
+                            }
+                        };
+                    }),
 
                 TextInput::make('cont_rfc')
                     ->required()
