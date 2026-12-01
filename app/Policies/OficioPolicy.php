@@ -4,75 +4,66 @@ namespace App\Policies;
 
 use App\Models\Oficio;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class OficioPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
+    private const PUESTO_CONSULTA = [
+        'Jefe de Área', 'Supervisor', 'Auditor', 'Coordinador',
+        'jefe_area', 'supervisor', 'auditor', 'coordinador', 'jefe de área',
+    ];
+
+    private const PUESTO_GESTION = [
+        'Jefe de Área', 'Supervisor', 'Coordinador',
+        'jefe_area', 'supervisor', 'coordinador', 'jefe de área',
+    ];
+
     public function viewAny(User $user): bool
     {
         $user->loadMissing('puesto');
-        return $user->esPuesto('Jefe de Área', 'Supervisor', 'Auditor', 'Coordinador', 'jefe_area', 'supervisor', 'auditor', 'coordinador');
+
+        return $user->esPuesto(...self::PUESTO_CONSULTA);
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, Oficio $oficio): bool
     {
         $user->loadMissing('puesto');
-        return $user->esPuesto('Jefe de Área', 'Supervisor', 'Auditor', 'Coordinador', 'jefe_area', 'supervisor', 'auditor', 'coordinador');
+
+        return $user->esPuesto(...self::PUESTO_CONSULTA);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
         $user->loadMissing('puesto');
-        return $user->esPuesto('Jefe de Área', 'Supervisor', 'Coordinador', 'jefe_area', 'supervisor', 'coordinador');
+
+        return $user->esPuesto(...self::PUESTO_GESTION);
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Oficio $oficio): bool
     {
         $user->loadMissing('puesto');
-        return $user->esPuesto('Jefe de Área', 'Supervisor', 'Coordinador', 'jefe_area', 'supervisor', 'coordinador');
+
+        return $user->esPuesto(...self::PUESTO_GESTION);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, Oficio $oficio): bool
     {
         $user->loadMissing('puesto');
 
-        $rolPermitido = $user->esPuesto('Jefe de Área', 'Supervisor', 'Coordinador', 'jefe_area', 'supervisor', 'coordinador');
+        if (! $user->esPuesto(...self::PUESTO_GESTION)) {
+            return false;
+        }
 
-        $documentosCancelados = $oficio->documentos()
-            ->whereHas('estado', function ($query) {
-                $query->where('esdo_estado_documento', 'Cancelado');
-            })->exists(); // Verifica si hay documentos asociados al oficio con estado "Cancelado"
-
-        // El oficio solo se puede eliminar si el rol es correcto Y sus documentos reflejan la cancelación
-        return $rolPermitido && $documentosCancelados;
+        // Ajusta la relación/columna según cómo se llame el estado en tu modelo Oficio
+        // Ejemplo: $oficio->loadMissing('estado'); return $oficio->estado?->nombre === 'Cancelado';
+        return $oficio->estado?->esdo_estado_oficio === 'Cancelado'
+            || $oficio->estado_seguimiento === 'Cancelado';
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
     public function restore(User $user, Oficio $oficio): bool
     {
         return false;
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
     public function forceDelete(User $user, Oficio $oficio): bool
     {
         return false;
