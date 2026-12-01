@@ -21,13 +21,18 @@ class DocumentoForm
                     ->label('Folio')
                     ->required()
                     ->unique(ignoreRecord:true)
+                    ->regex('/^(FAC|EDC|DEC)-\d{4}-\d{5}$/')
+                    ->helperText('Formato: TTT-AAAA-NNNNN. TTT es el tipo de documento (FAC, EDC o DEC), AAAA el año y NNNNN el consecutivo.')
+                    ->placeholder('FAC-2026-00015')
                     ->validationMessages([
-                        'unique' => 'Ya existe un documento con este folio'
+                        'unique' => 'Ya existe un documento con este folio',
+                        'regex' => 'El folio no tiene el formato correcto. Ejemplo: FAC-2026-00015',
                     ]),
                 DatePicker::make('docu_fecha_creacion')
                     ->label('Fecha de creación')
                     ->required()
                     ->maxDate(now()->subDay())
+                    ->helperText('La fecha no puede ser posterior al día de hoy')
                     ->validationMessages([
                         'before_or_equal' => 'La fecha debe ser anterior al día de hoy'
                     ]),
@@ -41,7 +46,7 @@ class DocumentoForm
                     ->label('Contribuyente')
                     ->relationship('contribuyente', 'cont_rfc')
                     ->helperText(fn (string $operation) => $operation === 'edit' 
-                        ? new HtmlString('<span style="color: #dc2626; font-size: 0.75rem;">El RFC no se puede modificar una vez creado el registro.</span>') : null)
+                        ? new HtmlString('<span style="color: #dc2626; font-size: 0.75rem;">*El RFC no se puede modificar una vez creado el registro.</span>') : null)
                     ->searchable()
                     ->preload()
                     ->disabled(fn (string $operation): bool => $operation === 'edit')
@@ -56,6 +61,7 @@ class DocumentoForm
                     ->label('Oficio asociado')
                     ->relationship('oficio', 'ofic_descripcion')
                     ->searchable()
+                    ->helperText('Seleccione la descripción del oficio asociado')
                     ->preload()
                     ->required(),
                 
@@ -63,6 +69,9 @@ class DocumentoForm
                     ->label('Estado de seguimiento')
                     ->relationship('estado', 'esdo_estado_documento')
                     ->hiddenOn('create')
+                    ->helperText(fn (string $operation) => $operation === 'edit' 
+                        ? new HtmlString('<span style="color: #dc2626; font-size: 0.75rem;">*Para modificar el estado se necesita una solicitud de cambio.</span>') : null)
+                    
                     ->disabled(fn () => ! in_array(auth()->user()->rol, ['Jefe de área', 'Coordinador']))
                     ->live(),
 
@@ -73,6 +82,7 @@ class DocumentoForm
                     ->acceptedFileTypes(['application/pdf', 'image/png', 'image/jpeg'])
                     ->maxSize(10240)
                     ->downloadable()
+                    ->helperText('Tamaño máximo: 10 MB')
                     ->openable()
                     ->columnSpanFull(),
             ]);
