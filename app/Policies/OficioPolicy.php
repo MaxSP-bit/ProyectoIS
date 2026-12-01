@@ -49,14 +49,8 @@ class OficioPolicy
     {
         $user->loadMissing('puesto');
 
-        if (! $user->esPuesto(...self::PUESTO_GESTION)) {
-            return false;
-        }
-
-        // Ajusta la relación/columna según cómo se llame el estado en tu modelo Oficio
-        // Ejemplo: $oficio->loadMissing('estado'); return $oficio->estado?->nombre === 'Cancelado';
-        return $oficio->estado?->esdo_estado_oficio === 'Cancelado'
-            || $oficio->estado_seguimiento === 'Cancelado';
+        return $user->esPuesto(...self::PUESTO_GESTION)
+            && $oficio->ofic_estado === 'Cancelado';
     }
 
     public function restore(User $user, Oficio $oficio): bool

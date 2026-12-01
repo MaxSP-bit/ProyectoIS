@@ -31,11 +31,30 @@ class OficiosTable
                     ->label('Fecha de creación')
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
+
+                TextColumn::make('ofic_estado')
+                    ->label('Estado')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'En revisión' => 'warning',
+                        'Cancelado' => 'danger',
+                        'Entregado' => 'success',
+                        default => 'gray',
+                    })
+                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('tipo_revision_id')
                     ->label('Tipo de revisión')
                     ->relationship('tipoRevision', 'tire_tipo_revision'),
+                    
+                SelectFilter::make('ofic_estado')
+                    ->label('Estado')
+                    ->options([
+                        'En revisión' => 'En revisión',
+                        'Cancelado' => 'Cancelado',
+                        'Entregado' => 'Entregado',
+                    ]),
             ])
             ->recordActions([
                 ViewAction::make()->label('Ver'),

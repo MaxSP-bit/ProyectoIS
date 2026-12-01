@@ -21,6 +21,16 @@ class OficioForm
                     ->relationship('tipoRevision', 'tire_tipo_revision')
                     ->required()
                     ->searchable(),
+
+                Select::make('ofic_estado')
+                    ->label('Estado')
+                    ->options([
+                        'En revisión' => 'En revisión',
+                        'Cancelado' => 'Cancelado',
+                        'Entregado' => 'Entregado',
+                    ])
+                    ->default('En revisión')
+                    ->required(),
             ]);
     }
 }

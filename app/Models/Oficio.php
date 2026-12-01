@@ -18,7 +18,10 @@ class Oficio extends Model
     protected $fillable = 
     [
         'ofic_descripcion',
-        'tipo_revision_id'
+        'ofic_estado',
+        'ofic_fecha_creacion',
+        'ofic_fecha_actualizacion',
+        'tipo_revision_id',
     ];
 
     public function tipoRevision(): BelongsTo
