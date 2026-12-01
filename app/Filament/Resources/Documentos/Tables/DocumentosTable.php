@@ -3,21 +3,22 @@
 namespace App\Filament\Resources\Documentos\Tables;
 
 use App\Models\Documento;
-use App\Models\EstadoDocumento;
-use App\Models\TipoDocumento;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
+use App\Models\SolicitudCambioEstado;
+use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Actions\DeleteAction;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\Filter;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-
 
 class DocumentosTable
 {
@@ -87,20 +88,51 @@ class DocumentosTable
             ->recordActions([
                 EditAction::make(),
                 ViewAction::make(),
-                DeleteAction::make(), 
+                DeleteAction::make(),
+                Action::make('solicitarCambioEstado')
+                    ->label('Solicitar cambio de estado')
+                    ->schema([
+                        Select::make('estado_solicitado')
+                            ->label('Estado solicitado')
+                            ->options([
+                                'Cancelado' => 'Cancelado',
+                                'Entregado' => 'Entregado',
+                            ])
+                            ->required(),
+                    ])
+                    ->visible(fn (Documento $record): bool => auth()->user()?->esPuesto('Supervisor') === true
+                        && $record->estado?->esdo_estado_documento === 'En revisión')
+                    ->action(function (Documento $record, array $data): void {
+                        $usuario = auth()->user();
+
+                        if (! $usuario instanceof User) {
+                            abort(403);
+                        }
+
+                        SolicitudCambioEstado::solicitarCambio(
+                            $record,
+                            $usuario,
+                            $data['estado_solicitado'],
+                        );
+
+                        Notification::make()
+                            ->title('Solicitud de cambio enviada.')
+                            ->success()
+                            ->send();
+                    }),
                 Action::make('abrir')
                     ->label('Abrir archivo')
                     ->icon('heroicon-o-document-arrow-down')
-                    ->url(fn (Documento $record) => asset('storage/' . $record->docu_archivo))
+                    ->url(fn (Documento $record) => asset('storage/'.$record->docu_archivo))
                     ->openUrlInNewTab()
-                    ->visible(fn (Documento $record) => filled($record->docu_archivo)),      
+                    ->visible(fn (Documento $record) => filled($record->docu_archivo)),
             ])
-            
+
             ->recordAction(null)
             ->recordUrl(null)
             ->toolbarActions([
                 BulkActionGroup::make([
-                    //DeleteBulkAction::make(),
+                    // DeleteBulkAction::make(),
                 ]),
             ]);
     }

@@ -3,19 +3,22 @@
 namespace App\Filament\Resources\Documentos\Pages;
 
 use App\Filament\Resources\Documentos\DocumentoResource;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
-use Filament\Resources\Pages\EditRecord;
 use Filament\Notifications\Notification;
-use Filament\Actions\Action;
+use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class EditDocumento extends EditRecord
 {
     protected static string $resource = DocumentoResource::class;
 
-    protected function getRedirectUrl():string
+    protected function getRedirectUrl(): string
     {
-        return $this ->getResource()::getUrl('index');
+        return $this->getResource()::getUrl('index');
     }
 
     protected function getSavedNotificationTitle(): ?string
@@ -26,6 +29,29 @@ class EditDocumento extends EditRecord
     protected function getDeletedNotificationTitle(): ?string
     {
         return 'Documento eliminado';
+    }
+
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        return DB::transaction(function () use ($record, $data): Model {
+            $documento = $record->newQuery()
+                ->with('estado')
+                ->lockForUpdate()
+                ->findOrFail($record->getKey());
+            $estadoAnteriorId = (int) $documento->esdo_id_estado_documento;
+            $estadoNuevoId = array_key_exists('esdo_id_estado_documento', $data)
+                ? (int) $data['esdo_id_estado_documento']
+                : $estadoAnteriorId;
+
+            if ($estadoNuevoId !== $estadoAnteriorId) {
+                Gate::authorize('cambiarEstadoDirectamente', [$documento, $estadoNuevoId]);
+            }
+
+            $documento->fill($data);
+            $documento->save();
+
+            return $documento;
+        });
     }
 
     protected function getCancelFormAction(): Action
